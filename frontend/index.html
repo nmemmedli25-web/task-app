@@ -1,0 +1,102 @@
+﻿<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <title>Tapşırıq İdarəetmə</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 500px;
+            margin: 40px auto;
+            background: #f4f4f9;
+        }
+
+        .box {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        input[type="text"] {
+            width: 72%;
+            padding: 8px;
+        }
+
+        button {
+            padding: 8px 12px;
+            cursor: pointer;
+        }
+
+        li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .done {
+            text-decoration: line-through;
+            color: gray;
+        }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2>Tapşırıqlar</h2>
+        <input type="text" id="taskInput" placeholder="Yeni tapşırıq yaz...">
+        <button onclick="addTask()">Əlavə et</button>
+        <ul id="taskList" style="list-style:none; padding:0;"></ul>
+    </div>
+
+    <script>
+            const API_URL = "http://VM1_IP_YAZ:5000/api/tasks";
+
+            async function loadTasks() {
+              const res = await fetch(API_URL);
+              const tasks = await res.json();
+              const list = document.getElementById("taskList");
+              list.innerHTML = "";
+              tasks.forEach(t => {
+                const li = document.createElement("li");
+                li.innerHTML = `
+                  <span class="${t.done ? 'done' : ''}" onclick="toggleTask(${t.id}, ${!t.done})" style="cursor:pointer;">
+                    ${t.done ? '✅' : '⬜'} ${t.title}
+                  </span>
+                  <button onclick="deleteTask(${t.id})">Sil</button>
+                `;
+                list.appendChild(li);
+              });
+            }
+
+            async function addTask() {
+              const input = document.getElementById("taskInput");
+              if (!input.value.trim()) return;
+              await fetch(API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ title: input.value })
+              });
+              input.value = "";
+              loadTasks();
+            }
+
+            async function toggleTask(id, done) {
+              await fetch(`${API_URL}/${id}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ done })
+              });
+              loadTasks();
+            }
+
+            async function deleteTask(id) {
+              await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+              loadTasks();
+            }
+
+            loadTasks();
+    </script>
+</body>
+</html>

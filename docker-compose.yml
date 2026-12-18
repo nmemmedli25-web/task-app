@@ -1,0 +1,23 @@
+version: "3.8"
+services:
+  backend:
+    build: ./backend
+    container_name: task-backend
+    restart: always
+    ports:
+      - "5000:5000"
+    environment:
+      - DB_HOST=VM2_PRIVATE_OR_PUBLIC_IP
+      - DB_NAME=tasksdb
+      - DB_USER=taskuser
+      - DB_PASS=GucluSifre123
+      - DB_PORT=5432
+
+  frontend:
+    build: ./frontend
+    container_name: task-frontend
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
